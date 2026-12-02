@@ -3130,6 +3130,18 @@ void TR_ExceptionCheckMotion::analyzeNodeToInitializeGenAndKillSets(TR::TreeTop 
                     }
                 }
 
+                OMR::Logger *log = comp()->log();
+                if (trace())
+                    log->printf("ECM DIVCHK n%dn block_%d: atLeastOneExceptionPoint=%d optRedn=%d optOpt=%d "
+                                "actRedn=%d actOpt=%d genHelper=%d divCheckKilled=%d killedByChild=%d\n",
+                        node->getGlobalIndex(), blockNum, (int)_atLeastOneExceptionPoint,
+                        (int)_optimisticRednSetInfo[blockNum]->get(node->getLocalIndex()),
+                        (int)_optimisticOptSetInfo[blockNum]->get(node->getLocalIndex()),
+                        (int)_actualRednSetInfo[blockNum]->get(node->getLocalIndex()),
+                        (int)_actualOptSetInfo[blockNum]->get(node->getLocalIndex()),
+                        (int)_genSetHelper->get(node->getLocalIndex()), (int)_divCheckKilled->get(blockNum),
+                        (int)nodeKilledByChild);
+
                 if (!_atLeastOneExceptionPoint) {
                     if ((_optimisticRednSetInfo[blockNum]->get(node->getLocalIndex())
                             || _optimisticOptSetInfo[blockNum]->get(node->getLocalIndex()))
@@ -3137,6 +3149,8 @@ void TR_ExceptionCheckMotion::analyzeNodeToInitializeGenAndKillSets(TR::TreeTop 
                         && (!_actualOptSetInfo[blockNum]->get(node->getLocalIndex()))
                         && (!_genSetHelper->get(node->getLocalIndex()))) {
                         createAndAddListElement(node, blockNum);
+                        if (trace())
+                            log->printf("ECM DIVCHK n%dn block_%d: added to list (movable)\n", node->getGlobalIndex(), blockNum);
                         // markNodeAsSurvivor(node->getFirstChild()->getSecondChild(), _dividesThatSurvive);
                     }
                 }
@@ -3154,9 +3168,14 @@ void TR_ExceptionCheckMotion::analyzeNodeToInitializeGenAndKillSets(TR::TreeTop 
                     _arrayCheckKilled->set(blockNum);
                     _checkCastKilled->set(blockNum);
                     _dividesKilled->set(blockNum);
+                    if (trace())
+                        log->printf("ECM DIVCHK n%dn block_%d: KILLED\n", node->getGlobalIndex(), blockNum);
                     _seenImmovableExceptionPoint = true;
-                } else
+                } else {
+                    if (trace())
+                        log->printf("ECM DIVCHK n%dn block_%d: survivor (not killed)\n", node->getGlobalIndex(), blockNum);
                     markNodeAsSurvivor(node->getFirstChild()->getSecondChild(), _dividesThatSurvive);
+                }
 
                 includeRelevantNodes(node->getFirstChild(), visitCount, blockNum);
             } else if (opCodeValue == TR::ArrayStoreCHK) {
