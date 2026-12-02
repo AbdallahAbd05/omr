@@ -5225,6 +5225,12 @@ bool TR_ExceptionCheckMotion::checkIfNodeCanSurvive(TR::Node *node, ContainerTyp
         // this node may in fact fail the null check
         //
         return false;
+    } else if (isNodeValueZero(node)) {
+        //
+        // Survival cannot be guaranteed when it is a constant zero;
+        // this node may in fact fail the div check
+        //
+        return false;
     }
 
     return true;
