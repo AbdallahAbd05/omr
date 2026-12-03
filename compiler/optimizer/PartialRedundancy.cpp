@@ -3142,13 +3142,22 @@ void TR_ExceptionCheckMotion::analyzeNodeToInitializeGenAndKillSets(TR::TreeTop 
                         (int)_genSetHelper->get(node->getLocalIndex()), (int)_divCheckKilled->get(blockNum),
                         (int)nodeKilledByChild);
 
-                TR::Node *divisor = node->getFirstChild()->getSecondChild();
+                TR::Node *divNode = node->getFirstChild();
+                TR::Node *divisor = divNode->getSecondChild();
                 if (trace()) {
                     bool tracked = (divisor->getLocalIndex() != MAX_SCOUNT) && (divisor->getLocalIndex() != 0);
-                    log->printf("ECM DIVCHK n%dn block_%d: divisor n%dn %s localIndex=%d tracked=%d inSurviveList=%d\n",
+                    log->printf("ECM DIVCHK n%dn block_%d: divisor n%dn %s localIndex=%d tracked=%d inSurviveList=%d canSurvive=%d\n",
                         node->getGlobalIndex(), blockNum, divisor->getGlobalIndex(), divisor->getOpCode().getName(),
                         (int)divisor->getLocalIndex(), (int)tracked,
-                        tracked ? (int)_dividesThatSurvive->get(divisor->getLocalIndex()) : -1);
+                        tracked ? (int)_dividesThatSurvive->get(divisor->getLocalIndex()) : -1,
+                        (int)checkIfNodeCanSurvive(divisor, _dividesThatSurvive));
+
+                    bool divTracked = (divNode->getLocalIndex() != MAX_SCOUNT) && (divNode->getLocalIndex() != 0);
+                    log->printf("ECM DIVCHK n%dn block_%d: divNode n%dn %s localIndex=%d tracked=%d inSurviveList=%d canSurvive=%d\n",
+                        node->getGlobalIndex(), blockNum, divNode->getGlobalIndex(), divNode->getOpCode().getName(),
+                        (int)divNode->getLocalIndex(), (int)divTracked,
+                        divTracked ? (int)_dividesThatSurvive->get(divNode->getLocalIndex()) : -1,
+                        (int)checkIfNodeCanSurvive(divNode, _dividesThatSurvive));
                 }
 
                 if (!_atLeastOneExceptionPoint) {
